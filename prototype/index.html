@@ -219,7 +219,7 @@ const TEAM = { name:"U10 Falcons", club:"Ridgeline Youth Soccer Club (fictional)
 const ROSTER = [
   {id:"p1",name:"Ava M.",num:4},{id:"p2",name:"Sofia L.",num:14},{id:"p3",name:"Leo K.",num:1},
   {id:"p4",name:"Max D.",num:11},{id:"p5",name:"Sam T.",num:12},{id:"p6",name:"Noah P.",num:21},
-  {id:"p7",name:"Mia R.",num:7},{id:"p8",name:"Eli W.",num:9},{id:"p9",name:"Zoe C.",num:3},
+  {id:"p7",name:"Mia R.",num:7},{id:"p8",name:"Eli W.",num:9},{id:"p9",name:"Zoe C.",num:3,optOut:true}, // family opted out of team-wide media
 ];
 // `read` = number the vision model read; `truth` = who it really is (used only for the "confident but wrong" demo)
 const HIGHLIGHTS = [
@@ -271,7 +271,7 @@ const pct = x => Math.round(x*100)+"%";
 // ===== State =====
 let S;
 function resetAll(){
-  S = { role:"coach", screen:"game", parentKid:"p1", recapSent:false, timedOut:false, log:[], reviewTotal:0,
+  S = { role:"coach", screen:"game", parentKid:"p1", recapSent:false, timedOut:false, log:[], reviewTotal:0, smart:true, nudged:{},
         tags:Object.fromEntries(HIGHLIGHTS.map(h=>{ const g=gate(h); return [h.id,{...g, origin:g.status, reported:false}]; })) };
   S.reviewTotal = held().length;
   render(); if (window._booted) toast("Demo reset."); window._booted = true;
@@ -289,7 +289,13 @@ function removeTag(hid){ S.tags[hid].status="removed"; S.tags[hid].playerId=null
 function someoneElse(hid){ const sel=document.getElementById("other-"+hid); if(!sel.value) return toast("Pick a player first."); animThen(()=>confirmTag(hid, sel.value)); }
 function simulateTimeout(){ const n=held().length; held().forEach(h=>{S.tags[h.id].status="timedout"; S.tags[h.id].playerId=null;});
   S.timedOut=true; toast(n?`24h passed: ${n} unreviewed clip${n>1?"s":""} left out of reels. None were guessed.`:"Nothing was waiting for review."); render(); }
-function sendRecap(){ S.recapSent=true; toast(`Recap sent to ${ROSTER.length} families with ${count("auto")+count("confirmed")} confirmed highlights.`); render(); celebrate(); }
+function sendRecap(){ S.recapSent=true; toast(`Recap ${S.smart?"scheduled for 6:00 PM local time for":"sent now to"} ${ROSTER.length} families with ${recapClips().length} confirmed highlights.`); render(); celebrate(); }
+// --- beyond the brief: consent, coverage, smart delivery ---
+const recapClips = () => HIGHLIGHTS.filter(h=>inReels(h.id) && !byId(S.tags[h.id].playerId).optOut);
+const clipsFor = pid => HIGHLIGHTS.filter(h=>inReels(h.id) && S.tags[h.id].playerId===pid).length;
+const unseen = () => ROSTER.filter(p=>clipsFor(p.id)===0);
+function toggleSmart(){ S.smart=!S.smart; toast(S.smart?"Smart delivery on: 6:00 PM in each family's time zone, never during quiet hours.":"Smart delivery off: sends immediately. Some families would get it at 11:40 PM."); render(); }
+function nudge(pid){ S.nudged[pid]=true; toast(`Reminder sent: Coach can tag a moment for ${byId(pid).name} from the full game footage.`); render(); }
 function reportNotMine(hid){ const t=S.tags[hid]; const was=byId(t.playerId);
   t.status="review"; t.reported=true; t.reportedFrom=t.playerId; t.playerId=null;
   t.reason=`Reported "Not my kid" by ${was.name}'s family. Model had read #${hl(hid).read} at ${pct(hl(hid).conf)}.`;
@@ -367,7 +373,7 @@ const VIEWS = {
       <label class="small muted">Viewing as the family of&nbsp;<select onchange="S.parentKid=this.value;render()">
         ${ROSTER.map(p=>`<option value="${p.id}" ${p.id===kid.id?"selected":""}>#${p.num} ${p.name}</option>`).join("")}</select></label></div>
       ${mine.length?`<div class="reelgrid">${mine.map((h,i)=>`<div class="card reelcard in" style="--i:${i+1}">${clipFrame(h,false,false)}
-        <div class="row spread" style="margin-top:10px;padding:0 4px"><b>${h.type} <span class="muted mono small">${h.t}</span></b><button class="small" onclick="reportAnim('${h.id}',this)">Not my kid</button></div></div>`).join("")}</div>`
+        <div class="row spread" style="margin-top:10px;padding:0 4px"><b>${h.type} <span class="muted mono small">${h.t}</span></b><span class="row" style="gap:6px">${kid.optOut?'<span class="pill info">Private to your family</span>':''}<button class="small" onclick="reportAnim('${h.id}',this)">Not my kid</button></span></div></div>`).join("")}</div>`
       : `<div class="card in" style="--i:1"><p class="muted" style="margin:0">No confirmed highlights for ${kid.name} yet this week.${held().length?" Some clips are waiting for the coach to confirm who they are.":""}</p></div>`}
       <p class="small muted in" style="--i:4">Tip: as Ava's family (#4), the 36:20 save shows jersey #14. The model was 98% sure and wrong. Tap "Not my kid".</p>`;
   },
@@ -376,11 +382,22 @@ const VIEWS = {
 };
 function pairList(){ const out=[]; ROSTER.forEach((a,i)=>ROSTER.slice(i+1).forEach(b=>{ if(confusable(a.num,b.num)) out.push(`#${a.num}↔#${b.num}`); })); return out.join(", ")||"none"; }
 function recapView(){
-  const inc = HIGHLIGHTS.filter(h=>inReels(h.id)), h=held().length;
-  return `<div class="in"><div class="eyebrow">Auto-recap</div><h1>Weekly team recap</h1><p class="sub">${TEAM.name} · goes to all ${ROSTER.length} families · ${S.recapSent?'<b style="color:var(--ok)">sent ✓</b>':"scheduled "+TEAM.recapAt}</p></div>
+  const inc = recapClips(), h=held().length, opt=ROSTER.filter(p=>p.optOut), miss=unseen(), featured=ROSTER.length-miss.length;
+  return `<div class="in"><div class="eyebrow">Auto-recap</div><h1>Weekly team recap</h1><p class="sub">${TEAM.name} · goes to all ${ROSTER.length} families · ${S.recapSent?'<b style="color:var(--ok)">'+(S.smart?"scheduled ✓":"sent ✓")+'</b>':"ready to send"}</p></div>
     ${h?`<div class="callout in" style="--i:1"><b>${h} clip${h>1?"s are":" is"} held</b> <span class="muted">and won't be in the recap unless the coach confirms ${h>1?"them":"it"} first. The recap still sends on time.</span></div>`:""}
-    <div class="card in" style="--i:2">${inc.map((x,i)=>`<div class="recap-item in" style="--i:${3+i}"><span class="dot"></span><span class="mono muted" style="width:52px">${x.t}</span><b style="width:90px">${x.type}</b>${who(x.id)}</div>`).join("")}</div>
-    ${S.role==="coach"?`<button class="primary in" style="--i:4" ${S.recapSent?"disabled":""} onclick="sendRecap()">${S.recapSent?"Recap sent ✓":"Send recap now"}</button>`:""}`;
+    <div class="card in" style="--i:2">${inc.map((x,i)=>`<div class="recap-item in" style="--i:${3+i}"><span class="dot"></span><span class="mono muted" style="width:52px">${x.t}</span><b style="width:90px">${x.type}</b>${who(x.id)}</div>`).join("")}
+      ${opt.length?`<div class="recap-item"><span class="pill info">Consent</span><span class="small muted">${opt.map(p=>p.name).join(", ")}'s family opted out of team-wide media, so their clips appear only in their own family's reel, never in the recap.</span></div>`:""}</div>
+    <div class="stats">
+      <div class="card in" style="--i:4;margin:0"><div class="row spread"><h2 style="margin:0">Every kid gets seen</h2><span class="pill ${miss.length?"warn":"ok"}">${featured}/${ROSTER.length} kids featured</span></div>
+        ${miss.length?miss.map(p=>`<div class="row spread" style="margin-top:10px"><span><span class="num" style="width:30px;height:30px;font-size:13px">${p.num}</span>${p.name} <span class="small muted">no highlights this week</span></span>
+          ${S.role==="coach"?(S.nudged[p.id]?'<span class="pill ok">Reminder set</span>':`<button class="small" onclick="nudge('${p.id}')">Find a moment</button>`):""}</div>`).join(""):'<p class="small muted" style="margin:10px 0 0">Every kid on the roster appears this week.</p>'}
+        <p class="small muted" style="margin:10px 0 0">A kid left out of the team video is the same disappointment as a wrong clip.</p></div>
+      <div class="card in" style="--i:5;margin:0"><div class="row spread"><h2 style="margin:0">Smart delivery</h2>
+        ${S.role==="coach"?`<button class="small" onclick="toggleSmart()" aria-pressed="${S.smart}">${S.smart?"On":"Off"}</button>`:`<span class="pill ${S.smart?"ok":"warn"}">${S.smart?"On":"Off"}</span>`}</div>
+        <p class="small" style="margin:10px 0 0">${S.smart?"Arrives <b>Sun 6:00 PM in each family's local time</b>. Quiet hours 9 PM – 7 AM are never used.":'<span style="color:var(--warn)">Sends the moment it\'s ready. Some families would get it at <b>11:40 PM</b>.</span>'}</p>
+        <p class="small muted" style="margin:8px 0 0">Late-night delivery is one named reason ~30% of reels are never opened.</p></div>
+    </div>
+    ${S.role==="coach"?`<button class="primary in" style="--i:6" ${S.recapSent?"disabled":""} onclick="sendRecap()">${S.recapSent?(S.smart?"Recap scheduled ✓":"Recap sent ✓"):(S.smart?"Schedule recap":"Send recap now")}</button>`:""}`;
 }
 function healthView(){
   const reported = HIGHLIGHTS.filter(h=>S.tags[h.id].reported).length;
@@ -396,6 +413,8 @@ function healthView(){
       <tr><td>Held → coach-confirmed</td><td class="mono">${count("confirmed")}</td></tr>
       <tr><td>Waiting for review</td><td class="mono">${held().length}</td></tr>
       <tr><td>Left out (removed or not reviewed in 24h)</td><td class="mono">${count("removed")+count("timedout")}</td></tr>
+      <tr><td>Confirmed labels sent back to improve the model</td><td class="mono">${count("confirmed")}</td></tr>
+      <tr><td>Roster coverage (kids with ≥1 highlight)</td><td class="mono">${ROSTER.length-unseen().length}/${ROSTER.length}</td></tr>
       <tr><td>"Not my kid" reports</td><td class="mono">${reported}</td></tr>
       <tr><td>Held share of clips (guardrail ≤ 10% at scale)</td><td class="mono">${heldPct}%</td></tr>
     </tbody></table><p class="small muted" style="margin-bottom:0">The demo roster is deliberately packed with look-alike numbers, so its held share is far above what a typical team would see.</p></div>`;

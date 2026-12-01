@@ -152,6 +152,11 @@ The gate only catches *uncertain* reads. A clip read as #4 at 0.95 confidence wh
   2. **Coach: Review highlights.** One card per held clip: model read, confidence, and the candidate kids as one-tap buttons, plus "Someone else" and "Remove clip". Each confirmation releases the clip into the right kid's reel. Unreviewed clips are left out, never guessed.
   3. **Parent: My kid's reel.** Switch to Parent, pick a kid, and see only that kid's clips. Tap **"Not my kid"** to hide a clip and send it back to the coach's queue.
   - A **Health** tab shows the honest metrics: Share Rate over all generated reels vs. opened-only, plus held, confirmed, timed-out, and Not-my-kid counts. They update live as you click.
+- **Beyond the brief (small additions, each tied to the core job, not new product lines):**
+  - **Every kid gets seen (roster coverage):** the recap flags any kid with zero highlights this week and lets the coach find a moment from the full footage. A kid left out of the team video is the same disappointment as a wrong clip, and the reassignment in the demo shows this happening: once the 36:20 save goes back to Sofia, Ava has none. This is also the user-facing side of the per-kid fairness alert in Failure 1.
+  - **Media consent opt-out:** some families don't allow their child in team-wide media. Those clips stay private to the family's own reel and are kept out of the recap that goes to every family. Youth platforms need this before they scale, even though no material asked for it.
+  - **Smart delivery:** the recap arrives at 6 PM in each family's local time and never during quiet hours (9 PM – 7 AM). It's a preview of roadmap #2, because late-night delivery is a named cause of the ~30% of reels never opened.
+  - **Learning-loop and coverage counters** on the Health tab: confirmed labels sent back to the model, and the number of kids with at least one highlight.
 - **Real vs. faked:** the gating logic is real and runs in the browser: confusable-pair detection on the roster, confidence thresholds, hold and release, and parent reports going back to the coach. The video clips, vision model, and notifications are mocked. All data is fictional.
 
 ---
