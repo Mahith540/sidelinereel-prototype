@@ -5,86 +5,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SidelineReel Tag Review</title>
 <meta name="description" content="Prototype: Confident Roster Tagging for SidelineReel (Ajaia PM assessment)">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f6f8; --card:#fff; --ink:#14181f; --muted:#5b6472; --line:#e1e4ea;
-  --brand:#1f6feb; --brand-ink:#fff; --brand-soft:#e8f0fe;
-  --ok:#1a7f37; --ok-soft:#e6f4ea; --warn:#9a6700; --warn-soft:#fff4d6; --bad:#cf222e; --bad-soft:#fde8e8;
-  --pitch:#2f7d4a;
-}
-@media (prefers-color-scheme: dark){
-  :root{ --bg:#0d1117; --card:#161b22; --ink:#e6edf3; --muted:#8b949e; --line:#30363d; --brand:#4493f8; --brand-soft:#132544;
-    --ok:#3fb950; --ok-soft:#12261a; --warn:#d29922; --warn-soft:#2b2210; --bad:#f85149; --bad-soft:#2d1214; --pitch:#1f5232; }
+  --bg:#070b16; --bg2:#0b1224; --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.08);
+  --line:rgba(148,178,255,.14); --line2:rgba(148,178,255,.28);
+  --ink:#e8eefc; --muted:#8a97b8; --dim:#5d6a8a;
+  --cyan:#22d3ee; --teal:#2dd4bf; --blue:#60a5fa; --violet:#a78bfa; --indigo:#818cf8;
+  --ok:#34d399; --warn:#fbbf24; --bad:#fb7185;
+  --grad:linear-gradient(135deg,#22d3ee 0%,#818cf8 55%,#a78bfa 100%);
+  --radius:18px; --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-.logo{font-weight:750;letter-spacing:-.01em;font-size:17px}.logo span{color:var(--brand)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:transparent}
-.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
-nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;border-radius:9px;min-height:38px}
-button:hover{border-color:var(--brand)}
-button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+html,body{margin:0}
+body{font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* animated aurora background */
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+body::before{width:620px;height:620px;left:-160px;top:-200px;background:radial-gradient(circle,#0e7490 0%,transparent 65%);animation:drift 18s ease-in-out infinite alternate}
+body::after{width:680px;height:680px;right:-220px;bottom:-260px;background:radial-gradient(circle,#4c1d95 0%,transparent 65%);animation:drift 22s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(120px,80px) scale(1.15)}}
+.grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 70%);opacity:.35}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;position:sticky;top:0;z-index:10;
+  background:rgba(7,11,22,.65);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 24px rgba(34,211,238,.45);position:relative;overflow:hidden}
+.mark::after{content:"";width:0;height:0;border-left:9px solid #071022;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.mark::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.logo .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:3px 9px;border:1px solid var(--line2);border-radius:999px}
+
+.seg{position:relative;display:inline-flex;padding:4px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}
+.seg button{position:relative;z-index:1;border:0;background:transparent;min-height:32px;padding:6px 16px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed="true"]{color:#061022}
+.seg .thumb{position:absolute;top:4px;bottom:4px;border-radius:9px;background:var(--grad);transition:all .45s var(--ease);box-shadow:0 4px 18px rgba(34,211,238,.35)}
+
+button{font:inherit;cursor:pointer;border:1px solid var(--line2);background:var(--glass);color:var(--ink);padding:9px 15px;border-radius:12px;min-height:40px;
+  transition:transform .18s var(--ease),background .2s,border-color .2s,box-shadow .25s}
+button:hover{transform:translateY(-1px);border-color:var(--cyan);background:var(--glass2)}
+button:active{transform:translateY(0) scale(.97)}
+button.primary{background:var(--grad);border:0;color:#061022;font-weight:700;box-shadow:0 8px 28px rgba(34,211,238,.28)}
+button.primary:hover{box-shadow:0 10px 36px rgba(129,140,248,.45)}
 button.ghost{background:transparent}
-button.danger{color:var(--bad)}
-nav button[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);font-weight:650;background:var(--brand-soft)}
-.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;line-height:20px;text-align:center;margin-left:4px}
-main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:22px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:16px;margin:0 0 10px}
-.sub{color:var(--muted);margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+button.danger{color:var(--bad);border-color:rgba(251,113,133,.35)}
+button.danger:hover{border-color:var(--bad);background:rgba(251,113,133,.08)}
+button:disabled{opacity:.55;cursor:default;transform:none}
+
+nav{display:flex;gap:4px;padding:12px 20px 0;max-width:1040px;margin:0 auto;flex-wrap:wrap}
+nav button{border:0;background:transparent;color:var(--muted);font-weight:600;position:relative;border-radius:10px}
+nav button:hover{color:var(--ink);background:var(--glass)}
+nav button[aria-pressed="true"]{color:var(--ink);background:var(--glass2)}
+nav button[aria-pressed="true"]::after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--grad);animation:grow .4s var(--ease)}
+@keyframes grow{from{transform:scaleX(0)}}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--bad);color:#1a0610;font-size:11.5px;font-weight:800;margin-left:6px;box-shadow:0 0 0 0 rgba(251,113,133,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(251,113,133,0)}100%{box-shadow:0 0 0 0 rgba(251,113,133,0)}}
+
+main{max-width:1040px;margin:0 auto;padding:22px 20px 70px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.03em;font-weight:800}
+h2{font-size:15px;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 20px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);position:relative}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .spread{justify-content:space-between}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
-.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.stat b{display:block;font-size:24px;letter-spacing:-.02em}
+
+/* entrance */
+.in{opacity:0;transform:translateY(14px);animation:rise .6s var(--ease) forwards;animation-delay:calc(var(--i,0) * 70ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px}
+.stat{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;overflow:hidden;transition:transform .25s var(--ease),border-color .25s}
+.stat:hover{transform:translateY(-3px);border-color:var(--line2)}
+.stat b{display:block;font:800 32px/1.1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.04em}
 .stat span{color:var(--muted);font-size:13px}
-.muted{color:var(--muted)} .small{font-size:13px}
-.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
-.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
-.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.info{background:var(--brand-soft);color:var(--brand)}
-.callout{border-left:4px solid var(--warn);background:var(--warn-soft);padding:12px 14px;border-radius:8px;margin-bottom:14px}
-.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
-/* mock clip frame */
-.clip{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:
-  repeating-linear-gradient(90deg,var(--pitch) 0 40px,color-mix(in srgb,var(--pitch) 85%,#000) 40px 80px)}
-.clip .jersey{position:absolute;left:50%;top:50%;transform:translate(-50%,-45%);width:68px;height:74px;background:#f2f2f2;color:#1b2a6b;
-  border-radius:14px 14px 8px 8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px;box-shadow:0 4px 10px rgba(0,0,0,.3)}
-.clip.blur .jersey span{filter:blur(2.6px)}
-.clip .tag{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:2px 8px;border-radius:6px}
-.clip .play{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 8px;border-radius:6px}
-.review{display:grid;gap:16px;grid-template-columns:minmax(220px,340px) 1fr}
-@media (max-width:640px){.review{grid-template-columns:1fr}}
-.cands{display:flex;flex-direction:column;gap:8px}
-.cand{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:12px 14px;font-weight:600}
-.cand.top{border-color:var(--brand);background:var(--brand-soft)}
-.num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-weight:800;margin-right:10px}
-.conf{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 2px}
-.conf i{display:block;height:100%}
+.stat::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:var(--accent,var(--grad))}
+.stat.c1{--accent:var(--cyan)} .stat.c2{--accent:var(--ok)} .stat.c3{--accent:var(--warn)} .stat.c4{--accent:var(--violet)}
+.stat.c1 b{color:var(--cyan)} .stat.c2 b{color:var(--ok)} .stat.c3 b{color:var(--warn)} .stat.c4 b{color:var(--violet)}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:999px;font-weight:600;white-space:nowrap;border:1px solid}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.pill.warn::before{animation:blink 1.2s infinite}
+.pill.bad{color:var(--bad);border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08)}
+.pill.info{color:var(--blue);border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}
+@keyframes blink{50%{opacity:.25}}
+
+.callout{position:relative;border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(251,113,133,.06));border:1px solid rgba(251,191,36,.3)}
+.callout.ok{background:linear-gradient(135deg,rgba(52,211,153,.12),rgba(34,211,238,.06));border-color:rgba(52,211,153,.3)}
+.callout::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.06) 50%,transparent 65%);transform:translateX(-100%);animation:sweep 4s ease-in-out infinite}
+@keyframes sweep{50%,100%{transform:translateX(100%)}}
+
+/* mock clip */
+.clip{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;isolation:isolate;
+  background:repeating-linear-gradient(90deg,#0f5132 0 44px,#0c4429 44px 88px);background-size:176px 100%;animation:pan 6s linear infinite;box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+@keyframes pan{to{background-position:176px 0}}
+.clip::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,transparent 40%,rgba(7,11,22,.7));z-index:0}
+.clip .lines{position:absolute;left:50%;top:-20%;width:46%;aspect-ratio:1;border:2px solid rgba(255,255,255,.18);border-radius:50%;transform:translateX(-50%)}
+.clip .jersey{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:74px;height:80px;z-index:1;
+  background:linear-gradient(180deg,#f4f7ff,#cfd8ee);color:#1e2a6e;border-radius:16px 16px 9px 9px;display:grid;place-items:center;
+  font:800 32px "JetBrains Mono",monospace;box-shadow:0 12px 26px rgba(0,0,0,.45);animation:bob 2.4s ease-in-out infinite}
+.clip .jersey::before,.clip .jersey::after{content:"";position:absolute;top:6px;width:20px;height:30px;background:inherit;border-radius:8px}
+.clip .jersey::before{left:-14px;transform:rotate(18deg)} .clip .jersey::after{right:-14px;transform:rotate(-18deg)}
+.clip .jersey span{position:relative;z-index:1}
+@keyframes bob{50%{transform:translate(-46%,-56%) rotate(2deg)}}
+.clip.blur .jersey span{filter:blur(3px);animation:fuzz 1.6s ease-in-out infinite}
+@keyframes fuzz{50%{filter:blur(1.4px)}}
+.clip .box{position:absolute;left:50%;top:52%;width:118px;height:118px;transform:translate(-50%,-50%);z-index:2;animation:bob2 2.4s ease-in-out infinite;
+  background:
+   linear-gradient(var(--c),var(--c)) top left/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) top left/2px 18px no-repeat,
+   linear-gradient(var(--c),var(--c)) top right/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) top right/2px 18px no-repeat,
+   linear-gradient(var(--c),var(--c)) bottom left/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom left/2px 18px no-repeat,
+   linear-gradient(var(--c),var(--c)) bottom right/18px 2px no-repeat,linear-gradient(var(--c),var(--c)) bottom right/2px 18px no-repeat;--c:var(--cyan)}
+.clip.blur .box{--c:var(--warn)}
+@keyframes bob2{50%{transform:translate(-46%,-56%)}}
+.clip .scan{position:absolute;left:0;right:0;height:38%;z-index:2;background:linear-gradient(180deg,transparent,rgba(34,211,238,.22),transparent);animation:scan 2.2s ease-in-out infinite}
+.clip.blur .scan{background:linear-gradient(180deg,transparent,rgba(251,191,36,.25),transparent)}
+@keyframes scan{0%{top:-40%}100%{top:100%}}
+.clip .readout{position:absolute;left:50%;top:calc(52% - 76px);transform:translateX(-50%);z-index:3;font:700 11px "JetBrains Mono",monospace;color:#061022;background:var(--cyan);padding:2px 7px;border-radius:5px;white-space:nowrap}
+.clip.blur .readout{background:var(--warn)}
+.clip .tag,.clip .play{position:absolute;z-index:3;background:rgba(7,11,22,.7);backdrop-filter:blur(6px);color:#fff;font-size:12px;padding:3px 9px;border-radius:7px;border:1px solid rgba(255,255,255,.12)}
+.clip .tag{left:10px;bottom:10px} .clip .play{right:10px;top:10px}
+.clip .play i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bad);margin-right:6px;animation:blink 1s infinite}
+.clip .prog{position:absolute;left:0;bottom:0;height:3px;z-index:3;background:var(--grad);animation:prog 4s linear infinite}
+@keyframes prog{from{width:0}to{width:100%}}
+
+.review{display:grid;gap:20px;grid-template-columns:minmax(240px,380px) 1fr;padding:20px}
+@media (max-width:700px){.review{grid-template-columns:1fr}}
+.review.leaving{animation:leave .45s var(--ease) forwards}
+@keyframes leave{to{opacity:0;transform:translateX(60px) rotate(2deg) scale(.96);filter:blur(4px)}}
+.review.leaving-left{animation:leaveL .45s var(--ease) forwards}
+@keyframes leaveL{to{opacity:0;transform:translateX(-60px) rotate(-2deg) scale(.96);filter:blur(4px)}}
+.cands{display:flex;flex-direction:column;gap:10px}
+.cand{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:13px 15px;font-weight:600;border-radius:14px}
+.cand.top{border-color:rgba(34,211,238,.55);background:linear-gradient(135deg,rgba(34,211,238,.12),rgba(129,140,248,.08));box-shadow:0 0 0 1px rgba(34,211,238,.15),0 8px 30px rgba(34,211,238,.12)}
+.cand:hover .num{background:var(--grad);color:#061022;border-color:transparent}
+.num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line2);font:800 15px "JetBrains Mono",monospace;margin-right:12px;transition:all .25s var(--ease)}
+.hint{font-size:12px;color:var(--muted);font-weight:500}
+.cand.top .hint{color:var(--cyan)}
+.conf{height:7px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden;margin:12px 0 4px}
+.conf i{display:block;height:100%;border-radius:9px;transform-origin:left;animation:fill 1s var(--ease) both}
+@keyframes fill{from{transform:scaleX(0)}}
+.progress{display:flex;gap:6px;margin:0 0 14px}
+.progress i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.progress i.done::after,.progress i.now::after{content:"";position:absolute;inset:0;background:var(--grad)}
+.progress i.now::after{animation:fill .6s var(--ease) both;opacity:.5}
+
 table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
-th{color:var(--muted);font-weight:600;font-size:13px}
-select{font:inherit;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:9px;display:none;z-index:20;max-width:90vw}
-details{margin-top:6px} summary{cursor:pointer;color:var(--muted);font-size:13px}
-footer{text-align:center;font-size:12px;color:var(--muted);padding:20px}
-footer a{color:var(--muted)}
+td,th{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+tr.in td{background:transparent}
+tbody tr{transition:background .2s} tbody tr:hover{background:rgba(255,255,255,.03)}
+.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+select{font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:#0e1630;color:var(--ink)}
+
+.reelgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.reelcard{padding:10px;transition:transform .3s var(--ease),box-shadow .3s}
+.reelcard:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.35),0 0 0 1px rgba(34,211,238,.25)}
+.reelcard.gone{animation:poof .5s var(--ease) forwards}
+@keyframes poof{to{opacity:0;transform:scale(.85) translateY(10px);filter:blur(6px)}}
+
+.recap-item{display:flex;gap:14px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line)}
+.recap-item:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--grad);box-shadow:0 0 12px rgba(34,211,238,.6);flex:none}
+
+.toast{position:fixed;left:50%;bottom:26px;z-index:50;max-width:min(92vw,520px);padding:12px 18px 12px 14px;border-radius:14px;display:flex;gap:10px;align-items:center;
+  background:rgba(14,22,48,.92);backdrop-filter:blur(14px);border:1px solid rgba(34,211,238,.35);box-shadow:0 18px 50px rgba(0,0,0,.5);
+  transform:translate(-50%,140%);opacity:0;transition:all .45s var(--ease)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast::before{content:"✓";display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--grad);color:#061022;font-weight:800;flex:none}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;animation:fall 1.8s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.2}}
+.check-big{width:64px;height:64px;border-radius:20px;background:var(--grad);display:grid;place-items:center;font-size:30px;color:#061022;font-weight:900;margin-bottom:14px;animation:popin .6s var(--ease) both;box-shadow:0 0 40px rgba(34,211,238,.5)}
+@keyframes popin{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+
+details{margin-top:12px} summary{cursor:pointer;color:var(--muted);font-size:13px}
+summary:hover{color:var(--cyan)}
+footer{text-align:center;font-size:12px;color:var(--dim);padding:24px 20px 34px}
+footer a{color:var(--muted)} footer a:hover{color:var(--cyan)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<div class="grid-bg"></div>
 <header>
-  <div class="logo">Sideline<span>Reel</span> <span class="pill info">prototype</span></div>
+  <div class="logo"><div class="mark"></div><span>Sideline<span class="g">Reel</span></span><span class="tagline">Tag check · prototype</span></div>
   <div class="row">
     <div class="seg" id="roleSwitch" role="group" aria-label="View as"></div>
-    <button class="ghost small" onclick="resetAll()" title="Restart the demo">↺ Reset demo</button>
+    <button class="ghost small" onclick="resetAll()" title="Restart the demo">↺ Reset</button>
   </div>
 </header>
 <nav id="nav"></nav>
 <main id="app"></main>
 <div class="toast" id="toast" role="status"></div>
+<div class="confetti" id="confetti"></div>
 <footer>Prototype of "Confident Roster Tagging" for the <a href="https://ajaia.ai" target="_blank" rel="noopener">Ajaia</a> PM assessment · all names and data are fictional · video and vision model are mocked</footer>
 
 <script>
@@ -150,8 +271,9 @@ const pct = x => Math.round(x*100)+"%";
 // ===== State =====
 let S;
 function resetAll(){
-  S = { role:"coach", screen:"game", parentKid:"p1", recapSent:false, timedOut:false, log:[],
+  S = { role:"coach", screen:"game", parentKid:"p1", recapSent:false, timedOut:false, log:[], reviewTotal:0,
         tags:Object.fromEntries(HIGHLIGHTS.map(h=>{ const g=gate(h); return [h.id,{...g, origin:g.status, reported:false}]; })) };
+  S.reviewTotal = held().length;
   render(); if (window._booted) toast("Demo reset."); window._booted = true;
 }
 const hl = id => HIGHLIGHTS.find(h=>h.id===id);
@@ -162,82 +284,92 @@ const count = st => HIGHLIGHTS.filter(h=>S.tags[h.id].status===st).length;
 // ===== Actions =====
 function confirmTag(hid,pid){ const t=S.tags[hid]; t.status="confirmed"; t.playerId=pid; t.by="Coach Rivera";
   S.log.push(`${hl(hid).type} at ${hl(hid).t} → ${byId(pid).name} (#${byId(pid).num})`);
-  toast(`Confirmed. Clip released to ${byId(pid).name}'s reel.`); render(); }
-function removeTag(hid){ S.tags[hid].status="removed"; S.tags[hid].playerId=null; toast("Clip removed. It won't appear in any reel."); render(); }
-function someoneElse(hid){ const sel=document.getElementById("other-"+hid); if(!sel.value) return toast("Pick a player first."); confirmTag(hid, sel.value); }
+  toast(`Confirmed. Clip released to ${byId(pid).name}'s reel.`); render(); if(!held().length) celebrate(); }
+function removeTag(hid){ S.tags[hid].status="removed"; S.tags[hid].playerId=null; toast("Clip removed. It won't appear in any reel."); render(); if(!held().length) celebrate(); }
+function someoneElse(hid){ const sel=document.getElementById("other-"+hid); if(!sel.value) return toast("Pick a player first."); animThen(()=>confirmTag(hid, sel.value)); }
 function simulateTimeout(){ const n=held().length; held().forEach(h=>{S.tags[h.id].status="timedout"; S.tags[h.id].playerId=null;});
   S.timedOut=true; toast(n?`24h passed: ${n} unreviewed clip${n>1?"s":""} left out of reels. None were guessed.`:"Nothing was waiting for review."); render(); }
-function sendRecap(){ S.recapSent=true; toast(`Recap sent to ${ROSTER.length} families with ${count("auto")+count("confirmed")} confirmed highlights.`); render(); }
+function sendRecap(){ S.recapSent=true; toast(`Recap sent to ${ROSTER.length} families with ${count("auto")+count("confirmed")} confirmed highlights.`); render(); celebrate(); }
 function reportNotMine(hid){ const t=S.tags[hid]; const was=byId(t.playerId);
   t.status="review"; t.reported=true; t.reportedFrom=t.playerId; t.playerId=null;
   t.reason=`Reported "Not my kid" by ${was.name}'s family. Model had read #${hl(hid).read} at ${pct(hl(hid).conf)}.`;
   toast(`Thanks. The clip is hidden from ${was.name}'s reel and sent to the coach to fix.`); render(); }
 
+// animation wrappers (UI only)
+function animThen(fn, cls="leaving"){ const c=document.querySelector(".review"); if(!c) return fn(); c.classList.add(cls); setTimeout(fn, 380); }
+function pick(hid,pid){ animThen(()=>confirmTag(hid,pid)); }
+function removeAnim(hid){ animThen(()=>removeTag(hid), "leaving-left"); }
+function reportAnim(hid, el){ const card=el.closest(".reelcard"); if(card){ card.classList.add("gone"); setTimeout(()=>reportNotMine(hid),420);} else reportNotMine(hid); }
+function celebrate(){ const box=document.getElementById("confetti"); const cols=["#22d3ee","#818cf8","#a78bfa","#2dd4bf","#60a5fa"];
+  box.innerHTML = Array.from({length:70},()=>`<i style="left:${Math.random()*100}vw;background:${cols[Math.random()*cols.length|0]};--dx:${(Math.random()-.5)*240}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.4}s"></i>`).join("");
+  setTimeout(()=>box.innerHTML="",2600); }
+
 // ===== Views =====
-function clipFrame(h, blur){ const n = h.truth ?? h.read;
-  return `<div class="clip ${blur?"blur":""}"><div class="jersey"><span>${n}</span></div>
-    <div class="play">▶ 0:04</div><div class="tag">${h.type} · ${h.t}</div></div>`; }
-function confBar(c){ const col = c>=OVERRIDE_CONF?"var(--ok)":c>=AUTO_CONF?"var(--brand)":"var(--warn)";
-  return `<div class="conf" title="model confidence"><i style="width:${c*100}%;background:${col}"></i></div><span class="small muted">model confidence ${pct(c)}</span>`; }
+function clipFrame(h, blur, ai=true){ const n = h.truth ?? h.read;
+  return `<div class="clip ${blur?"blur":""}"><div class="lines"></div>${ai?`<div class="scan"></div><div class="box"></div>
+    <div class="readout">${blur?"? ":""}#${h.read} · ${pct(h.conf)}</div>`:""}
+    <div class="jersey"><span>${n}</span></div>
+    <div class="play"><i></i>0:04</div><div class="tag">${h.type} · ${h.t}</div><div class="prog"></div></div>`; }
+function confBar(c){ const col = c>=OVERRIDE_CONF?"linear-gradient(90deg,#2dd4bf,#34d399)":c>=AUTO_CONF?"linear-gradient(90deg,#22d3ee,#818cf8)":"linear-gradient(90deg,#fbbf24,#fb7185)";
+  return `<div class="conf" title="model confidence"><i style="width:${c*100}%;background:${col}"></i></div><span class="small muted">Model confidence <b class="mono" style="color:var(--ink)">${pct(c)}</b></span>`; }
 function statusPill(id){ const t=S.tags[id];
   return {auto:'<span class="pill ok">Auto-confirmed</span>', confirmed:'<span class="pill ok">Coach-confirmed</span>',
     review: t.reported?'<span class="pill bad">Reported · needs review</span>':'<span class="pill warn">Held for review</span>',
     removed:'<span class="pill info">Removed by coach</span>', timedout:'<span class="pill info">Left out (not reviewed in 24h)</span>'}[t.status]; }
-const who = id => { const t=S.tags[id]; return t.playerId ? `${byId(t.playerId).name} <span class="muted">#${byId(t.playerId).num}</span>` : '<span class="muted">—</span>'; };
+const who = id => { const t=S.tags[id]; return t.playerId ? `${byId(t.playerId).name} <span class="muted mono">#${byId(t.playerId).num}</span>` : '<span class="muted">—</span>'; };
+const stat = (n,label,cls,i) => `<div class="stat ${cls} in" style="--i:${i}"><b data-count="${n}">0</b><span>${label}</span></div>`;
 
 const VIEWS = {
   "coach:game": () => {
     const h=held().length, ok=count("auto")+count("confirmed");
-    return `<h1>${TEAM.game}</h1><p class="sub">${TEAM.club} · ${TEAM.name} · ${TEAM.date}</p>
-    ${h ? `<div class="callout"><b>${h} highlight${h>1?"s":""} need${h>1?"":"s"} a quick check before ${h>1?"they go":"it goes"} out.</b><br>
-      <span class="small">We weren't sure which kid ${h>1?"these were":"this was"}, so ${h>1?"they're":"it's"} held out of every reel and the recap. Nothing uncertain is ever guessed.</span>
-      <div class="row" style="margin-top:10px"><button class="primary" onclick="go('review')">Review ${h} highlight${h>1?"s":""} →</button><span class="small muted">about 10 seconds each</span></div></div>`
-      : `<div class="callout ok"><b>All highlights are confirmed.</b> Every clip is in the right kid's reel.</div>`}
-    <div class="stats">
-      <div class="stat"><b>${HIGHLIGHTS.length}</b><span>highlights found</span></div>
-      <div class="stat"><b>${ok}</b><span>confirmed &amp; in reels</span></div>
-      <div class="stat"><b>${h}</b><span>held for coach review</span></div>
-      <div class="stat"><b>${count("removed")+count("timedout")}</b><span>left out</span></div>
-    </div>
-    <div class="card"><h2>All highlights</h2><div style="overflow-x:auto"><table>
-      <tr><th>Time</th><th>Moment</th><th>Model read</th><th>Assigned to</th><th>Status</th></tr>
-      ${HIGHLIGHTS.map(x=>`<tr><td>${x.t}</td><td>${x.type}</td><td>#${x.read} · ${pct(x.conf)}</td><td>${who(x.id)}</td><td>${statusPill(x.id)}</td></tr>`).join("")}
-    </table></div>
-    <details><summary>How the check works</summary><p class="small muted">A clip is auto-confirmed when confidence is ≥ ${pct(AUTO_CONF)} and no look-alike number is on this roster (1↔11, 4↔14, 12↔21), or when confidence is ≥ ${pct(OVERRIDE_CONF)}. Everything else waits for the coach. Look-alike pairs on this roster: ${pairList()}.</p></details></div>`;
+    return `<div class="in"><div class="eyebrow">Game processed</div><h1>${TEAM.game}</h1><p class="sub">${TEAM.club} · ${TEAM.name} · ${TEAM.date}</p></div>
+    ${h ? `<div class="callout in" style="--i:1"><b style="font-size:16px">${h} highlight${h>1?"s":""} need${h>1?"":"s"} a quick check before ${h>1?"they go":"it goes"} out.</b><br>
+      <span class="small muted">We weren't sure which kid ${h>1?"these were":"this was"}, so ${h>1?"they're":"it's"} held out of every reel and the recap. Nothing uncertain is ever guessed.</span>
+      <div class="row" style="margin-top:14px"><button class="primary" onclick="go('review')">Review ${h} highlight${h>1?"s":""} →</button><span class="small muted">about 10 seconds each</span></div></div>`
+      : `<div class="callout ok in" style="--i:1"><b>All highlights are confirmed.</b> <span class="muted">Every clip is in the right kid's reel.</span></div>`}
+    <div class="stats">${stat(HIGHLIGHTS.length,"highlights found","c1",2)}${stat(ok,"confirmed &amp; in reels","c2",3)}${stat(h,"held for coach review","c3",4)}${stat(count("removed")+count("timedout"),"left out","c4",5)}</div>
+    <div class="card in" style="--i:6"><h2>All highlights</h2><div style="overflow-x:auto"><table>
+      <thead><tr><th>Time</th><th>Moment</th><th>Model read</th><th>Assigned to</th><th>Status</th></tr></thead><tbody>
+      ${HIGHLIGHTS.map((x,i)=>`<tr class="in" style="--i:${7+i}"><td class="mono">${x.t}</td><td>${x.type}</td><td class="mono">#${x.read} · ${pct(x.conf)}</td><td>${who(x.id)}</td><td>${statusPill(x.id)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <details><summary>How the check works</summary><p class="small muted">A clip is auto-confirmed when confidence is ≥ ${pct(AUTO_CONF)} and no look-alike number is on this roster (1↔11, 4↔14, 12↔21), or when confidence is ≥ ${pct(OVERRIDE_CONF)}. Everything else waits for the coach. Look-alike pairs on this roster: <span class="mono">${pairList()}</span>.</p></details></div>`;
   },
   "coach:review": () => {
     const list = held();
-    if (!list.length) return `<h1>Review highlights</h1><div class="callout ok"><b>You're all caught up.</b> Every clip is in the right reel.</div>
-      ${S.log.length?`<div class="card"><h2>You confirmed</h2>${S.log.map(l=>`<div>✓ ${l}</div>`).join("")}</div>`:""}
-      <button class="primary" onclick="go('recap')">See this week's recap →</button>`;
+    if (!list.length) return `<div class="card in" style="text-align:center;padding:40px 20px"><div class="check-big" style="margin:0 auto 14px">✓</div>
+      <h1>You're all caught up</h1><p class="sub" style="margin-bottom:16px">Every clip is in the right kid's reel.</p>
+      ${S.log.length?`<div style="text-align:left;max-width:440px;margin:0 auto 18px">${S.log.map((l,i)=>`<div class="recap-item in" style="--i:${i+1}"><span class="dot"></span>${l}</div>`).join("")}</div>`:""}
+      <button class="primary" onclick="go('recap')">See this week's recap →</button></div>`;
     const h = list[0], t=S.tags[h.id], c=candidates(h);
+    const total = Math.max(S.reviewTotal, list.length + S.log.length), done = total - list.length;
     const ids = new Set(c.map(p=>p.id));
-    return `<div class="row spread"><div><h1>Review highlights</h1><p class="sub">${list.length} left · ${TEAM.game}, ${TEAM.date}</p></div>
-      <span class="small muted">Unreviewed after 24h → left out, never guessed</span></div>
-      <div class="card review">
-        <div>${clipFrame(h,true)}${confBar(h.conf)}<p class="small" style="margin:8px 0 0">${t.reason}</p></div>
-        <div><h2>Who is this?</h2><div class="cands">
-          ${c.map((p,i)=>`<button class="cand ${i===0?"top":""}" onclick="confirmTag('${h.id}','${p.id}')">
-            <span><span class="num">${p.num}</span>${p.name}</span><span class="small muted">${i===0?"model's best guess":"look-alike number"}</span></button>`).join("")}
-          <div class="row"><select id="other-${h.id}" aria-label="Someone else"><option value="">Someone else…</option>
+    return `<div class="row spread in"><div><div class="eyebrow">Coach review</div><h1>Who is this?</h1><p class="sub">${list.length} left · ${TEAM.game}, ${TEAM.date}</p></div>
+      <span class="pill info">Unreviewed after 24h → left out, never guessed</span></div>
+      <div class="progress in" style="--i:1">${Array.from({length:total},(_,i)=>`<i class="${i<done?"done":i===done?"now":""}"></i>`).join("")}</div>
+      <div class="card review in" style="--i:2">
+        <div>${clipFrame(h,true)}${confBar(h.conf)}<p class="small" style="margin:10px 0 0;color:var(--ink)">${t.reason}</p></div>
+        <div><h2>Pick the player in this clip</h2><div class="cands">
+          ${c.map((p,i)=>`<button class="cand ${i===0?"top":""} in" style="--i:${3+i}" onclick="pick('${h.id}','${p.id}')">
+            <span><span class="num">${p.num}</span>${p.name}</span><span class="hint">${i===0?"✦ model's best guess":"look-alike number"}</span></button>`).join("")}
+          <div class="row in" style="--i:${3+c.length}"><select id="other-${h.id}" aria-label="Someone else"><option value="">Someone else…</option>
             ${ROSTER.filter(p=>!ids.has(p.id)).map(p=>`<option value="${p.id}">#${p.num} ${p.name}</option>`).join("")}</select>
             <button onclick="someoneElse('${h.id}')">Assign</button></div>
-          <button class="danger ghost" onclick="removeTag('${h.id}')">Remove clip (not our player / not a highlight)</button>
+          <button class="danger in" style="--i:${4+c.length}" onclick="removeAnim('${h.id}')">Remove clip (not our player / not a highlight)</button>
         </div></div>
       </div>
-      <div class="row"><button class="ghost small" onclick="simulateTimeout()">⏱ Simulate 24h passing with no review</button></div>`;
+      <div class="row in" style="--i:6"><button class="ghost small" onclick="simulateTimeout()">⏱ Simulate 24h passing with no review</button></div>`;
   },
   "coach:recap": recapView,
   "parent:reel": () => {
     const kid = byId(S.parentKid);
     const mine = HIGHLIGHTS.filter(h=>inReels(h.id) && S.tags[h.id].playerId===kid.id);
-    return `<div class="row spread"><div><h1>${kid.name}'s reel</h1><p class="sub">${TEAM.game} · ${TEAM.date}</p></div>
+    return `<div class="row spread in"><div><div class="eyebrow">This week's reel</div><h1>${kid.name}'s highlights</h1><p class="sub">${TEAM.game} · ${TEAM.date}</p></div>
       <label class="small muted">Viewing as the family of&nbsp;<select onchange="S.parentKid=this.value;render()">
         ${ROSTER.map(p=>`<option value="${p.id}" ${p.id===kid.id?"selected":""}>#${p.num} ${p.name}</option>`).join("")}</select></label></div>
-      ${mine.length?`<div class="grid">${mine.map(h=>`<div class="card" style="padding:10px">${clipFrame(h,false)}
-        <div class="row spread" style="margin-top:8px"><b>${h.type}</b><button class="small" onclick="reportNotMine('${h.id}')">Not my kid</button></div></div>`).join("")}</div>`
-      : `<div class="card"><p class="muted" style="margin:0">No confirmed highlights for ${kid.name} yet this week.${held().length?" Some clips are waiting for the coach to confirm who they are.":""}</p></div>`}
-      <p class="small muted">Tip: as Ava's family (#4), the 36:20 save shows jersey #14. The model was 98% sure and wrong. Tap "Not my kid".</p>`;
+      ${mine.length?`<div class="reelgrid">${mine.map((h,i)=>`<div class="card reelcard in" style="--i:${i+1}">${clipFrame(h,false,false)}
+        <div class="row spread" style="margin-top:10px;padding:0 4px"><b>${h.type} <span class="muted mono small">${h.t}</span></b><button class="small" onclick="reportAnim('${h.id}',this)">Not my kid</button></div></div>`).join("")}</div>`
+      : `<div class="card in" style="--i:1"><p class="muted" style="margin:0">No confirmed highlights for ${kid.name} yet this week.${held().length?" Some clips are waiting for the coach to confirm who they are.":""}</p></div>`}
+      <p class="small muted in" style="--i:4">Tip: as Ava's family (#4), the 36:20 save shows jersey #14. The model was 98% sure and wrong. Tap "Not my kid".</p>`;
   },
   "parent:recap": recapView,
   "coach:health": healthView, "parent:health": healthView,
@@ -245,27 +377,28 @@ const VIEWS = {
 function pairList(){ const out=[]; ROSTER.forEach((a,i)=>ROSTER.slice(i+1).forEach(b=>{ if(confusable(a.num,b.num)) out.push(`#${a.num}↔#${b.num}`); })); return out.join(", ")||"none"; }
 function recapView(){
   const inc = HIGHLIGHTS.filter(h=>inReels(h.id)), h=held().length;
-  return `<h1>Weekly team recap</h1><p class="sub">${TEAM.name} · goes to all ${ROSTER.length} families · ${S.recapSent?"<b>sent</b>":"scheduled "+TEAM.recapAt}</p>
-    ${h?`<div class="callout"><b>${h} clip${h>1?"s are":" is"} held</b> and won't be in the recap unless the coach confirms ${h>1?"them":"it"} first. The recap still sends on time.</div>`:""}
-    <div class="card">${inc.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="muted" style="width:52px">${x.t}</span><b style="width:84px">${x.type}</b>${who(x.id)}</div>`).join("")}</div>
-    ${S.role==="coach"?`<button class="primary" ${S.recapSent?"disabled":""} onclick="sendRecap()">${S.recapSent?"Recap sent ✓":"Send recap now"}</button>`:""}`;
+  return `<div class="in"><div class="eyebrow">Auto-recap</div><h1>Weekly team recap</h1><p class="sub">${TEAM.name} · goes to all ${ROSTER.length} families · ${S.recapSent?'<b style="color:var(--ok)">sent ✓</b>':"scheduled "+TEAM.recapAt}</p></div>
+    ${h?`<div class="callout in" style="--i:1"><b>${h} clip${h>1?"s are":" is"} held</b> <span class="muted">and won't be in the recap unless the coach confirms ${h>1?"them":"it"} first. The recap still sends on time.</span></div>`:""}
+    <div class="card in" style="--i:2">${inc.map((x,i)=>`<div class="recap-item in" style="--i:${3+i}"><span class="dot"></span><span class="mono muted" style="width:52px">${x.t}</span><b style="width:90px">${x.type}</b>${who(x.id)}</div>`).join("")}</div>
+    ${S.role==="coach"?`<button class="primary in" style="--i:4" ${S.recapSent?"disabled":""} onclick="sendRecap()">${S.recapSent?"Recap sent ✓":"Send recap now"}</button>`:""}`;
 }
 function healthView(){
   const reported = HIGHLIGHTS.filter(h=>S.tags[h.id].reported).length;
-  return `<h1>Product health</h1><p class="sub">The share rate measured honestly, plus what the new check is doing this week</p>
+  const heldPct = Math.round(100*HIGHLIGHTS.filter(h=>S.tags[h.id].origin==="review").length/HIGHLIGHTS.length);
+  return `<div class="in"><div class="eyebrow">Product health</div><h1>The honest numbers</h1><p class="sub">The share rate measured honestly, plus what the new check is doing this week</p></div>
     <div class="stats">
-      <div class="stat"><b>92%</b><span>Share rate (old): opened reels only</span></div>
-      <div class="stat"><b>~64%</b><span>Share rate: all generated reels (92% × ~70% opened)</span></div>
-      <div class="stat"><b>~30%</b><span>reels never opened</span></div>
+      <div class="stat c4 in" style="--i:1"><b>92%</b><span>Share rate (old): opened reels only</span></div>
+      <div class="stat c1 in" style="--i:2"><b>~64%</b><span>Share rate: all generated reels (92% × ~70% opened)</span></div>
+      <div class="stat c3 in" style="--i:3"><b>~30%</b><span>reels never opened</span></div>
     </div>
-    <div class="card"><h2>Tag check, this game (live)</h2><table>
-      <tr><td>Auto-confirmed</td><td>${count("auto")}</td></tr>
-      <tr><td>Held → coach-confirmed</td><td>${count("confirmed")}</td></tr>
-      <tr><td>Waiting for review</td><td>${held().length}</td></tr>
-      <tr><td>Left out (removed or not reviewed in 24h)</td><td>${count("removed")+count("timedout")}</td></tr>
-      <tr><td>"Not my kid" reports</td><td>${reported}</td></tr>
-      <tr><td>Held share of clips (guardrail ≤ 10% at scale)</td><td>${pct(HIGHLIGHTS.filter(h=>S.tags[h.id].origin==="review").length/HIGHLIGHTS.length)}</td></tr>
-    </table><p class="small muted">The demo roster is deliberately packed with look-alike numbers, so its held share is far above what a typical team would see.</p></div>`;
+    <div class="card in" style="--i:4"><h2>Tag check, this game <span class="pill ok" style="margin-left:6px">live</span></h2><table><tbody>
+      <tr><td>Auto-confirmed</td><td class="mono">${count("auto")}</td></tr>
+      <tr><td>Held → coach-confirmed</td><td class="mono">${count("confirmed")}</td></tr>
+      <tr><td>Waiting for review</td><td class="mono">${held().length}</td></tr>
+      <tr><td>Left out (removed or not reviewed in 24h)</td><td class="mono">${count("removed")+count("timedout")}</td></tr>
+      <tr><td>"Not my kid" reports</td><td class="mono">${reported}</td></tr>
+      <tr><td>Held share of clips (guardrail ≤ 10% at scale)</td><td class="mono">${heldPct}%</td></tr>
+    </tbody></table><p class="small muted" style="margin-bottom:0">The demo roster is deliberately packed with look-alike numbers, so its held share is far above what a typical team would see.</p></div>`;
 }
 
 // ===== Shell =====
@@ -273,15 +406,22 @@ const ROLES = [["coach","Coach"],["parent","Parent"]];
 const SCREENS = { coach:[["game","Game"],["review","Review highlights"],["recap","Weekly recap"],["health","Health"]],
                   parent:[["reel","My kid's reel"],["recap","Weekly recap"],["health","Health"]] };
 const $ = s => document.querySelector(s);
-function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2800); }
-function go(s){ S.screen=s; render(); window.scrollTo(0,0); }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),3000); }
+function go(s){ S.screen=s; render(); window.scrollTo({top:0,behavior:"smooth"}); }
 function setRole(r){ S.role=r; S.screen=SCREENS[r][0][0]; render(); }
+function countUp(){ document.querySelectorAll("[data-count]").forEach(el=>{ const end=+el.dataset.count, t0=performance.now(), d=700;
+  const step=t=>{ const p=Math.min(1,(t-t0)/d); el.textContent=Math.round(end*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
+function placeThumb(){ const seg=$("#roleSwitch"), on=seg.querySelector('[aria-pressed="true"]'), th=seg.querySelector(".thumb");
+  if(on&&th){ th.style.left=on.offsetLeft+"px"; th.style.width=on.offsetWidth+"px"; } }
 function render(){
-  $("#roleSwitch").innerHTML = ROLES.map(([k,l])=>`<button aria-pressed="${S.role===k}" onclick="setRole('${k}')">${l}</button>`).join("");
+  $("#roleSwitch").innerHTML = `<span class="thumb"></span>` + ROLES.map(([k,l])=>`<button aria-pressed="${S.role===k}" onclick="setRole('${k}')">${l}</button>`).join("");
+  requestAnimationFrame(placeThumb);
   const h = held().length;
   $("#nav").innerHTML = SCREENS[S.role].map(([k,l])=>`<button aria-pressed="${S.screen===k}" onclick="go('${k}')">${l}${k==="review"&&h?`<span class="badge">${h}</span>`:""}</button>`).join("");
   $("#app").innerHTML = VIEWS[`${S.role}:${S.screen}`]();
+  countUp();
 }
+window.addEventListener("resize", placeThumb);
 resetAll();
 </script>
 </body>
