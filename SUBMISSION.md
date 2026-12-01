@@ -1,8 +1,8 @@
 # SidelineReel: Product Manager Assessment for Ajaia
 
 **Video walkthrough:** <VIDEO LINK>
-**Working prototype:** <PROTOTYPE LINK>
-**Prototype source:** <REPO LINK>
+**Working prototype:** https://mahith540.github.io/sidelinereel-prototype/
+**Prototype source:** https://github.com/Mahith540/sidelinereel-prototype
 **Candidate:** Bandaru Mahith Naidu · GitHub: https://github.com/Mahith540
 
 Prepared for [Ajaia](https://ajaia.ai), SidelineReel product team.
@@ -145,8 +145,8 @@ The gate only catches *uncertain* reads. A clip read as #4 at 0.95 confidence wh
 
 ## Task 3. Working prototype
 
-- **Link:** <PROTOTYPE LINK> (opens in an incognito window, no login)
-- **Source:** <REPO LINK> (single `index.html`, no build step)
+- **Link:** https://mahith540.github.io/sidelinereel-prototype/ (opens in an incognito window, no login)
+- **Source:** https://github.com/Mahith540/sidelinereel-prototype (single `index.html`, no build step)
 - **What it shows, the core flow in 3 steps:**
   1. **Coach: Game processed.** 9 highlights tagged; 6 auto-confirmed and 3 held for review, with the reason ("#14 at 72%, looks like #4"). The weekly recap is ready to send with only the confirmed clips.
   2. **Coach: Review highlights.** One card per held clip: model read, confidence, and the candidate kids as one-tap buttons, plus "Someone else" and "Remove clip". Each confirmation releases the clip into the right kid's reel. Unreviewed clips are left out, never guessed.
@@ -159,4 +159,4 @@ The gate only catches *uncertain* reads. A clip read as #4 at 0.95 confidence wh
 ## Task 4. AI workflow note
 
 <DRAFT: EDIT INTO YOUR OWN WORDS BEFORE SUBMITTING>
-I used Claude (in Claude Code) to sort the five materials into a single evidence table, draft the spec structure and acceptance criteria, and build and deploy the prototype. I kept the roadmap call and the livestreaming "no" human: I decided that three tickets from three clubs plus the analytics note outweighed the loudest account, and I wrote the reply to Carla's board around that. I also set the human-in-the-loop rule myself: uncertain clips are held, never auto-assigned. One thing I checked: the "real" share rate of ~64% (92% × 70%). It only holds if an unopened reel can't be shared, and the 30% is described as "roughly", so I labelled it an upper bound rather than presenting it as fact. <ADD ONE THING YOU PERSONALLY CHANGED OR REJECTED>
+I used Claude (in Claude Code) to sort the five materials into a single evidence table, draft the spec structure and acceptance criteria, and build and deploy the prototype. I kept the roadmap call and the livestreaming "no" human: I decided that three tickets from three clubs plus the analytics note outweighed the loudest account, and I wrote the reply to Carla's board around that. I also set the human-in-the-loop rule myself: uncertain clips are held, never auto-assigned. One thing I checked: the "real" share rate of ~64% (92% × 70%). It only holds if an unopened reel can't be shared, and the 30% is described as "roughly", so I labelled it an upper bound rather than presenting it as fact. One thing the AI got wrong: in the first build of the prototype, when a parent tapped "Not my kid", the coach review screen still suggested that same kid as the "best guess". The AI took the model's read number at face value even after a family had contradicted it. I caught it while clicking through the flow and had it changed so the reported kid is excluded from the suggestions. I also added that rule to my thinking for the spec, where parent reports go back to the coach.
